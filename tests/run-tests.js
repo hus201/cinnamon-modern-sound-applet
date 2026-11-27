@@ -60,13 +60,22 @@ const RUN_TESTS_PATH = GLib.build_filenamev([REPO_ROOT, "tests", "run-tests.js"]
         if (cache[resolved])
             return cache[resolved].exports;
 
-        const source = readFile(resolved);
+        let source = readFile(resolved);
         const module = { exports: {} };
         const exports = module.exports;
 
         function localRequire(request) {
             const nextPath = resolveModule(request, resolved);
             return loadModule(nextPath, resolved);
+        }
+
+        // Emulate the native CJS importer used by Cinnamon for xlet modules:
+        // top-level `var` and `function` declarations are exported.
+        if (!/^module\.exports/m.test(source)) {
+            const exportRegex = /^(?:var|function\*?)\s+([A-Za-z0-9_$]+)/gm;
+            let match;
+            while ((match = exportRegex.exec(source)) !== null)
+                source += `\nexports.${match[1]} = ${match[1]};`;
         }
 
         const evaluator = new Function(
@@ -89,6 +98,22 @@ const RUN_TESTS_PATH = GLib.build_filenamev([REPO_ROOT, "tests", "run-tests.js"]
         return module.exports;
     }
 
+    // Mirrors Extension.getCurrentExtension().imports: Me.utils["volume-math"], etc.
+    function createAppletImporter(dir) {
+        return new Proxy({}, {
+            get(_target, name) {
+                if (typeof name !== "string")
+                    return undefined;
+                const path = GLib.build_filenamev([dir, name]);
+                if (GLib.file_test(path, GLib.FileTest.IS_DIR))
+                    return createAppletImporter(path);
+                return loadModule(path, RUN_TESTS_PATH);
+            }
+        });
+    }
+
+    globalThis.appletImporter = createAppletImporter(APPLET_DIR);
+
     globalThis.require = (request) => {
         const resolved = resolveModule(request, RUN_TESTS_PATH);
         return loadModule(resolved, RUN_TESTS_PATH);
@@ -100,6 +125,11 @@ imports.searchPath.unshift(APPLET_DIR);
 
 const { setupCinnamonMocks, createMockStream, createMockOutput, createMockInput, createMockAppStream } = require("./mocks/cinnamon");
 setupCinnamonMocks();
+imports.ui.extension = {
+    getCurrentExtension() {
+        return { imports: globalThis.appletImporter };
+    }
+};
 
 const { volumeIconName, micIconName } = require("./../modern-sound@husain-anabtawi.com/utils/volume-icon-resolver");
 const { applyDeviceIcon, deviceDisplayIcon } = require("./../modern-sound@husain-anabtawi.com/utils/device-icon-resolver");
