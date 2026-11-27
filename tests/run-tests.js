@@ -442,6 +442,10 @@ try {
     assert(outputItem._nameLabel !== undefined, "creates device name label");
     assert(outputItem._chevron !== undefined, "creates chevron");
     assertEqual(outputItem._nameLabel.text, "No output device", "default name when no output");
+    assertEqual(outputItem._deviceScrollView._children[0], outputItem._listBox, "output list is inside scroll view");
+    assertEqual(outputItem._deviceScrollView._policy[0], imports.gi.Gtk.PolicyType.NEVER, "output list disables horizontal scrolling");
+    assertEqual(outputItem._deviceScrollView._policy[1], imports.gi.Gtk.PolicyType.AUTOMATIC, "output list scrolls vertically");
+    assertEqual(outputItem._deviceScrollView.style, "max-height: 240px;", "output list uses fallback height cap");
 } catch (e) {
     failed++;
     printerr(`  ✗ OutputDeviceItem construction threw: ${e}`);
@@ -490,10 +494,10 @@ if (outputItem) {
     assert(activeRow.row.has_style_pseudo_class("active") !== true, "previous row clears highlight");
 
     outputItem._header.emit("button-release-event", { get_button: () => 1 });
-    assert(outputItem._listBox.visible === true, "header expands device list");
+    assert(outputItem._deviceScrollView.visible === true, "header expands device list");
     assert(outputItem._header.has_style_pseudo_class("active") !== true, "expanded header has no pinned highlight");
     outputItem._header.emit("button-release-event", { get_button: () => 1 });
-    assert(outputItem._listBox.visible === false, "header collapses device list");
+    assert(outputItem._deviceScrollView.visible === false, "header collapses device list");
     assert(outputItem._header.has_style_pseudo_class("active") !== true, "collapsed header stays without highlight");
 
     activeRow.row.hover = true;
@@ -618,10 +622,10 @@ if (inputItem) {
     assert(activeRow.row.has_style_pseudo_class("active") !== true, "previous input row clears highlight");
 
     inputItem._header.emit("button-release-event", { get_button: () => 1 });
-    assert(inputItem._listBox.visible === true, "input header expands device list");
+    assert(inputItem._deviceScrollView.visible === true, "input header expands device list");
     assert(inputItem._header.has_style_pseudo_class("active") !== true, "expanded input header has no pinned highlight");
     inputItem._header.emit("button-release-event", { get_button: () => 1 });
-    assert(inputItem._listBox.visible === false, "input header collapses device list");
+    assert(inputItem._deviceScrollView.visible === false, "input header collapses device list");
     assert(inputItem._header.has_style_pseudo_class("active") !== true, "collapsed input header stays without highlight");
 }
 
@@ -1101,7 +1105,14 @@ try {
 
     const metadata = { uuid: "modern-sound@husain-anabtawi.com" };
     const instance = appletModule.main(metadata, 3, 32, 1);
+    const layoutManager = imports.ui.main.layoutManager;
+    const originalHeight = layoutManager.monitor.height;
+    const originalScale = global.ui_scale;
     assert(instance !== null && instance !== undefined, "main() returns applet instance");
+    assertEqual(instance.screenHeight, 1080, "tracks current monitor height in UI-scaled pixels");
+    assertEqual(instance.deviceListMaxHeight, 162, "caps each device list at 15% of screen height");
+    assertEqual(instance._outputDevice._deviceScrollView.style, "max-height: 162px;", "applies screen-based cap to output list");
+    assertEqual(instance._inputDevice._deviceScrollView.style, "max-height: 162px;", "applies screen-based cap to input list");
     assert(instance._masterVolume !== undefined, "applet has master volume");
     assert(instance._micVolume !== undefined, "applet has mic volume");
     assert(instance._inputDevice !== undefined, "applet has input device switcher");
@@ -1113,7 +1124,30 @@ try {
         instance._menu.actor.styleClasses.includes("modern-sound-menu"),
         "menu has modern-sound-menu class"
     );
+    layoutManager.monitor.height = 1440;
+    global.ui_scale = 1.5;
+    layoutManager.emit("monitors-changed");
+    assertEqual(instance.screenHeight, 960, "updates height when monitor configuration changes");
+    assertEqual(instance.deviceListMaxHeight, 144, "updates list cap when screen height changes");
+    assertEqual(instance._outputDevice._deviceScrollView.style, "max-height: 144px;", "updates output list cap on screen change");
+    assertEqual(instance._inputDevice._deviceScrollView.style, "max-height: 144px;", "updates input list cap on screen change");
+    layoutManager.monitor.height = 1200;
+    instance._menu.emit("open-state-changed", true);
+    assertEqual(instance.screenHeight, 800, "refreshes screen height when menu opens");
+    assertEqual(instance.deviceListMaxHeight, 120, "refreshes list cap when menu opens");
+    layoutManager.monitor.height = 400;
+    layoutManager.emit("monitors-changed");
+    assertEqual(instance.deviceListMaxHeight, 96, "keeps enough room for device rows on short screens");
+    layoutManager.monitor.height = 4000;
+    layoutManager.emit("monitors-changed");
+    assertEqual(instance.deviceListMaxHeight, 240, "caps device lists on tall screens");
     instance.on_applet_removed_from_panel();
+    layoutManager.monitor.height = 900;
+    layoutManager.emit("monitors-changed");
+    assertEqual(instance.screenHeight, 2666.6666666666665, "disconnects monitor tracking when applet is removed");
+    assertEqual(instance.deviceListMaxHeight, 240, "keeps the previous cap after applet removal");
+    layoutManager.monitor.height = originalHeight;
+    global.ui_scale = originalScale;
     assertEqual(instance._soundSettings, null, "remove disconnects overamplification settings");
 } catch (e) {
     failed++;

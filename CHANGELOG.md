@@ -2,10 +2,11 @@
 
 All notable changes to **Modern Sound** are documented in this file.
 
-## [1.3.0] — 2026-09-13
+## [1.3.0] — Pending release
 
 ### Added
 
+- **Adaptive device-list scrolling** — expanded input and output lists scroll within a height cap based on the applet's monitor height.
 - **Middle-click panel actions** — configurable plain and Shift+middle-click (mute output/input, combined mute, play/pause via MPRIS).
 - **100% slider mark** when Cinnamon overamplification is enabled.
 - **Sound Change Effects** — toggle volume change sound on output adjustments; mic volume changes stay silent.

@@ -221,6 +221,25 @@ class AppletPopupMenu {
         this.actor = createActor("AppletPopupMenu");
         this.box = createActor("menu-box");
         this._items = [];
+        this._handlers = {};
+        this._nextHandlerId = 1;
+    }
+
+    connect(signal, handler) {
+        const id = this._nextHandlerId++;
+        this._handlers[id] = { signal, handler };
+        return id;
+    }
+
+    disconnect(id) {
+        delete this._handlers[id];
+    }
+
+    emit(signal, ...args) {
+        for (const { signal: connectedSignal, handler } of Object.values(this._handlers)) {
+            if (connectedSignal === signal)
+                handler(this, ...args);
+        }
     }
 
     setCustomStyleClass(className) {
@@ -304,6 +323,7 @@ function setupCinnamonMocks() {
 
     globalThis._ = (text) => text;
     globalThis.global = {
+        ui_scale: 1,
         log(message) {
             if (typeof printerr === "function")
                 printerr(`${message}\n`);
@@ -339,6 +359,28 @@ function setupCinnamonMocks() {
                 AppletSettings
             },
             main: {
+                layoutManager: {
+                    monitor: { height: 1080, index: 0 },
+                    _handlers: {},
+                    _nextHandlerId: 1,
+                    findMonitorForActor() {
+                        return this.monitor;
+                    },
+                    connect(signal, handler) {
+                        const id = this._nextHandlerId++;
+                        this._handlers[id] = { signal, handler };
+                        return id;
+                    },
+                    disconnect(id) {
+                        delete this._handlers[id];
+                    },
+                    emit(signal) {
+                        for (const { signal: connectedSignal, handler } of Object.values(this._handlers)) {
+                            if (connectedSignal === signal)
+                                handler(this);
+                        }
+                    }
+                },
                 keybindingManager: {
                     removeXletHotKey() {},
                     addXletHotKey() {}
@@ -365,6 +407,24 @@ function setupCinnamonMocks() {
         },
         gi: {
             St: {
+                ScrollView: class {
+                    constructor(params) {
+                        Object.assign(this, params || {});
+                        this._children = [];
+                    }
+
+                    set_policy(horizontal, vertical) {
+                        this._policy = [horizontal, vertical];
+                    }
+
+                    add_actor(child) {
+                        this._children.push(child);
+                    }
+
+                    set_style(style) {
+                        this.style = style;
+                    }
+                },
                 Icon: class {
                     constructor(params) {
                         Object.assign(this, params);
@@ -522,6 +582,12 @@ function setupCinnamonMocks() {
                     }
                 },
                 IconType: StIconType
+            },
+            Gtk: {
+                PolicyType: {
+                    NEVER: 0,
+                    AUTOMATIC: 1
+                }
             },
             Clutter: {
                 ActorAlign: {
