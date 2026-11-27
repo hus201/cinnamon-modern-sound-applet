@@ -530,6 +530,21 @@ if (outputItem) {
     assert(outputItem._deviceScrollView.visible === false, "header collapses device list");
     assert(outputItem._header.has_style_pseudo_class("active") !== true, "collapsed header stays without highlight");
 
+    const extra = createMockOutput(2, "Test Sink", "", "audio-card");
+    control.addOutput(2, extra);
+    outputItem._header.emit("button-release-event", { get_button: () => 1 });
+    assert(outputItem._deviceScrollView.visible === true, "list expanded before device removal");
+    control.removeOutput(2);
+    control.removeOutput(1);
+    assert(outputItem._expanded === false, "dropping to one device collapses list");
+    assert(outputItem._deviceScrollView.visible === false, "dropping to one device hides scroll view (no empty gap)");
+    assertEqual(outputItem._chevron.icon_name, "pan-down-symbolic", "chevron resets after auto-collapse");
+    control.addOutput(1, hdmi);
+    outputItem._header.emit("button-release-event", { get_button: () => 1 });
+    assert(outputItem._deviceScrollView.visible === true, "list re-expands after device re-added");
+    assert(outputItem._listBox.visible === true, "re-expanded list shows rows");
+    outputItem._header.emit("button-release-event", { get_button: () => 1 });
+
     activeRow.row.hover = true;
     activeRow.row.emit("notify::hover");
     assert(activeRow.row.has_style_pseudo_class("active") === true, "hovered inactive row uses theme highlight");
