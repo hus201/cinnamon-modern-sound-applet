@@ -24,6 +24,8 @@ All notable changes to **Modern Sound** are documented in this file.
 - Master, mic, and app sliders use **`PopupSliderMenuItem`** like the official sound applet.
 - Scroll step math matches Cinnamon's norm-based stepping (including overamplification).
 - **Device list selection** — selected input/output rows use a thin theme-colored outline (`sliderActiveColor`) instead of radio/check icons; hover uses the theme highlight.
+- **Native module importer** — local modules load via `Extension.getCurrentExtension().imports` on Cinnamon 6.8+, with an `imports.applets[UUID]` fallback for 6.0–6.6; replaces deprecated `require()` / `module.exports` (exports are now top-level `var` / `function`).
+- Device list scroll view uses **`St.PolicyType`** instead of `Gtk.PolicyType` (Gtk APIs are not available in the Cinnamon runtime).
 - Test suite expanded (250+ offline tests under GJS).
 
 ### Fixed
