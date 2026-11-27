@@ -2,7 +2,7 @@
 
 Release notes for **Modern Sound**.
 
-## [1.3.0] — Pending release
+## [1.3.0]
 
 ### Added
 
@@ -33,7 +33,7 @@ Release notes for **Modern Sound**.
 
 ---
 
-## [1.2.0] — 2026-08-03
+## [1.2.0]
 
 ### Added
 
@@ -42,7 +42,7 @@ Release notes for **Modern Sound**.
 
 ---
 
-## [1.1.0] — 2026-08-02
+## [1.1.0]
 
 ### Added
 
@@ -52,7 +52,7 @@ Release notes for **Modern Sound**.
 
 ---
 
-## [1.0.0] — 2026-08-01
+## [1.0.0]
 
 ### Added
 
