@@ -1,6 +1,5 @@
 const PopupMenu = imports.ui.popupMenu;
 const St = imports.gi.St;
-const Gtk = imports.gi.Gtk;
 const Clutter = imports.gi.Clutter;
 const Pango = imports.gi.Pango;
 
@@ -110,7 +109,7 @@ class DevicePickerItem extends PopupMenu.PopupBaseMenuItem {
             overlay_scrollbars: false,
             visible: false
         });
-        this._deviceScrollView.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+        this._deviceScrollView.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
         this._deviceScrollView.add_actor(this._listBox);
         this._syncDeviceListMaxHeight();
 

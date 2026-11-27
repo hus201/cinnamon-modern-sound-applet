@@ -581,12 +581,12 @@ function setupCinnamonMocks() {
                             true;
                     }
                 },
-                IconType: StIconType
-            },
-            Gtk: {
+                IconType: StIconType,
                 PolicyType: {
-                    NEVER: 0,
-                    AUTOMATIC: 1
+                    ALWAYS: 0,
+                    AUTOMATIC: 1,
+                    NEVER: 2,
+                    EXTERNAL: 3
                 }
             },
             Clutter: {

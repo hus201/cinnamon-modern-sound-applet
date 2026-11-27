@@ -443,8 +443,8 @@ try {
     assert(outputItem._chevron !== undefined, "creates chevron");
     assertEqual(outputItem._nameLabel.text, "No output device", "default name when no output");
     assertEqual(outputItem._deviceScrollView._children[0], outputItem._listBox, "output list is inside scroll view");
-    assertEqual(outputItem._deviceScrollView._policy[0], imports.gi.Gtk.PolicyType.NEVER, "output list disables horizontal scrolling");
-    assertEqual(outputItem._deviceScrollView._policy[1], imports.gi.Gtk.PolicyType.AUTOMATIC, "output list scrolls vertically");
+    assertEqual(outputItem._deviceScrollView._policy[0], imports.gi.St.PolicyType.NEVER, "output list disables horizontal scrolling");
+    assertEqual(outputItem._deviceScrollView._policy[1], imports.gi.St.PolicyType.AUTOMATIC, "output list scrolls vertically");
     assertEqual(outputItem._deviceScrollView.style, "max-height: 240px;", "output list uses fallback height cap");
 } catch (e) {
     failed++;
